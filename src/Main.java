@@ -1,96 +1,211 @@
 import java.util.Scanner;
+import java.util.ArrayList;
+import java.util.List;
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main {
+    enum Figure {
+        PAWN, BISHOP, ROOK, KNIGHT, KING, QUEEN,
+    }
 
-    enum figure {PAWN, BISHOP, ROOK, KNIGHT, KING, QUEEN,}
+    enum Color {
+        BLACK, WHITE,
+    }
 
-    static figure[][] chessboard = new figure[8][8];
+    static class Coord {
+        public int row, column;
 
-    /*
-    { R KN B Q K B KN R }
-      P P  P P P P P  P
+        public Coord(int row, int column) {
+            this.column = column;
+            this.row = row;
+        }
+    };
 
+    static class Piece {
+        Color color;
+        Figure figure;
 
+        public Piece(Figure figure, Color color) {
+            this.color = color;
+            this.figure = figure;
+        }
 
+        public String toString() {
+            char str[] = new char[2];
+            switch (color) {
+                case Color.BLACK:
+                    str[0] = 'b';
+                    break;
+                case Color.WHITE:
+                    str[0] = 'w';
+                    break;
+            }
+            switch (figure) {
+                case Figure.PAWN:
+                    str[1] = 'p';
+                    break;
+                case Figure.BISHOP:
+                    str[1] = 'b';
+                    break;
+                case Figure.ROOK:
+                    str[1] = 'r';
+                    break;
+                case Figure.KNIGHT:
+                    str[1] = 'k';
+                    break;
+                case Figure.KING:
+                    str[1] = 'K';
+                    break;
+                case Figure.QUEEN:
+                    str[1] = 'q';
+                    break;
 
-      P P  P P P P P  P
-      R KN B Q K B KN R
-     }
-    */
+            }
+            return new String(str);
+        }
+
+        static final int max_possible_moves = 27;
+
+        private List<Coord> getMoveKing(int col, int row) {
+            var list = new ArrayList<Coord>(max_possible_moves);
+
+            for (int i = -1; i <= 1; i++) {
+                for (int j = -1; j <= 1; i++) {
+                    if (j == 0 && i == 0) {
+                        continue;
+                    }
+
+                    var new_col = col + i;
+                    var new_row = row + j;
+                    var out_of_bounds = new_col > 7 || new_col < 0 || new_row > 7 || new_row < 0;
+                    if (out_of_bounds) {
+                        continue;
+                    }
+
+                    list.add(new Coord(new_row, new_col));
+                }
+            }
+
+            var initial_row = (color == Color.WHITE) ? 0 : 7;
+            if (row == initial_row && col == ) {
+                
+            }
+
+            return list;
+        }
+
+        private List<Coord> getMovePawn(int col, int row) {
+            var list = new ArrayList<Coord>(max_possible_moves);
+            var direction = (color == Color.WHITE) ? 1 : -1;
+            var initial_row = (color == Color.WHITE) ? 1 : 6;
+            var end_row = (color == Color.WHITE) ? 7 : 0;
+
+            var new_row = row + direction;
+            for (int i = -1; i <= 1; i++) {            
+            }
+
+            list.add(null);
+
+            return list;
+        }
+
+        public List<Coord> getMoves(int col, int row) {
+            switch (figure) {
+                case Figure.KING:
+                    return getMoveKing(col, row);
+                case Figure.PAWN:
+                    return null;
+                case Figure.BISHOP:
+                    return null;
+                case Figure.ROOK:
+                    return null;
+                case Figure.KNIGHT:
+                    return null;
+                case Figure.QUEEN:
+                    return null;
+            }
+            return null;
+
+        }
+    }
+
+    static class Chessboard {
+        Piece[][] board;
+
+        public Chessboard() {
+            board = new Piece[8][8];
+            board[0][0] = new Piece(Figure.ROOK, Color.WHITE);
+            board[0][1] = new Piece(Figure.KNIGHT, Color.WHITE);
+            board[0][2] = new Piece(Figure.BISHOP, Color.WHITE);
+            board[0][3] = new Piece(Figure.QUEEN, Color.WHITE);
+            board[0][4] = new Piece(Figure.KING, Color.WHITE);
+            board[0][5] = new Piece(Figure.BISHOP, Color.WHITE);
+            board[0][6] = new Piece(Figure.KNIGHT, Color.WHITE);
+            board[0][7] = new Piece(Figure.ROOK, Color.WHITE);
+
+            board[7][0] = new Piece(Figure.ROOK, Color.BLACK);
+            board[7][1] = new Piece(Figure.KNIGHT, Color.BLACK);
+            board[7][2] = new Piece(Figure.BISHOP, Color.BLACK);
+            board[7][3] = new Piece(Figure.QUEEN, Color.BLACK);
+            board[7][4] = new Piece(Figure.KING, Color.BLACK);
+            board[7][5] = new Piece(Figure.BISHOP, Color.BLACK);
+            board[7][6] = new Piece(Figure.KNIGHT, Color.BLACK);
+            board[7][7] = new Piece(Figure.ROOK, Color.BLACK);
+
+            for (int i = 0; i < 8; i++) {
+                board[1][i] = new Piece(Figure.PAWN, Color.WHITE);
+                board[6][i] = new Piece(Figure.PAWN, Color.BLACK);
+            }
+        }
+
+        public Piece getPiece(int row, int column) {
+            return board[column][row];
+        }
+
+        public void setPiece(int row, int column, Piece piece) {
+            board[column][row] = piece;
+        }
+
+        public String toString() {
+            var builder = new StringBuilder();
+
+            builder.append("   ");
+            for (char i = 'A'; i <= 'H'; i++) {
+                builder.append(String.format(" %c ", i));
+            }
+            builder.append('\n');
+
+            for (int i = 0; i < 8; i++) {
+                builder.append(String.format(" %d ", i + 1));
+                for (int j = 0; j < 8; j++) {
+                    var str = (board[i][j] != null) ? board[i][j].toString() : "  ";
+                    builder.append(" " + str);
+                }
+                builder.append(String.format(" %d \n", i + 1));
+            }
+
+            builder.append("   ");
+            for (char i = 'A'; i <= 'H'; i++) {
+                builder.append(String.format(" %c ", i));
+            }
+            builder.append('\n');
+
+            return builder.toString();
+        }
+    }
 
     public static void main(String[] args) {
 
         Scanner sc = new Scanner(System.in);
 
+        var chessboard = new Chessboard();
 
-        chessboard[0][0] = figure.ROOK;
-        chessboard[0][1] = figure.KNIGHT;
-        chessboard[0][2] = figure.BISHOP;
-        chessboard[0][3] = figure.QUEEN;
-        chessboard[0][4] = figure.KING;
-        chessboard[0][5] = figure.BISHOP;
-        chessboard[0][6] = figure.KNIGHT;
-        chessboard[0][7] = figure.ROOK;
-        chessboard[1][0] = figure.PAWN;
-        chessboard[1][1] = figure.PAWN;
-        chessboard[1][2] = figure.PAWN;
-        chessboard[1][3] = figure.PAWN;
-        chessboard[1][4] = figure.PAWN;
-        chessboard[1][5] = figure.PAWN;
-        chessboard[1][6] = figure.PAWN;
-        chessboard[1][7] = figure.PAWN;
+        System.out.println(chessboard);
 
+        String piece = sc.nextLine();
 
-        chessboard[6][0] = figure.PAWN;
-        chessboard[6][1] = figure.PAWN;
-        chessboard[6][2] = figure.PAWN;
-        chessboard[6][3] = figure.PAWN;
-        chessboard[6][4] = figure.PAWN;
-        chessboard[6][5] = figure.PAWN;
-        chessboard[6][6] = figure.PAWN;
-        chessboard[6][7] = figure.PAWN;
-        chessboard[7][0] = figure.ROOK;
-        chessboard[7][1] = figure.KNIGHT;
-        chessboard[7][2] = figure.BISHOP;
-        chessboard[7][3] = figure.QUEEN;
-        chessboard[7][4] = figure.KING;
-        chessboard[7][5] = figure.BISHOP;
-        chessboard[7][6] = figure.KNIGHT;
-        chessboard[7][7] = figure.ROOK;
+        int rowIndex = piece.charAt(0) - '1';
+        int columnIndex = piece.toUpperCase().charAt(1) - 'A';
 
-
-        System.out.print("  A  "+ "B  "+ "C  "+ "D  "+ "E  "+ "F  "+ "G  "+ "H ");
-        System.out.println();
-         for(int i=0;i<chessboard[7].length;i++){
-             System.out.print(i+1+" ");
-
-             for(int j=0; j<chessboard.length;j++){
-                 if (chessboard[i][j] == null){
-                     System.out.print("   ");
-                 }
-                 else {
-                     System.out.print(chessboard[i][j].toString().substring(0, 2) + " ");
-                 }
-
-             }
-                System.out.println();
-         }
-        System.out.print("  A  "+ "B  "+ "C  "+ "D  "+ "E  "+ "F  "+ "G  "+ "H ");
-
-
-         String piece = sc.nextLine();
-        int numberBoard=(int) piece.charAt(0)-'0';
-        int letterBoard=(int) piece.toUpperCase().charAt(1)-'A';
-        int indexBoard1 = numberBoard-1;
-        int indexBoard2 = letterBoard;
-        System.out.println(numberBoard);
-
-        System.out.println(indexBoard1 + " " + indexBoard2);
-
-
-
+        sc.close();
     }
 }
-
