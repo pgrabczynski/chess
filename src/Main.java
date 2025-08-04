@@ -86,27 +86,13 @@ public class Main {
             }
 
             var initial_row = (color == Color.WHITE) ? 0 : 7;
-            if (row == initial_row && col == ) {
+            if (row == initial_row && col == 4) {
                 
             }
 
             return list;
         }
 
-        private List<Coord> getMovePawn(int col, int row) {
-            var list = new ArrayList<Coord>(max_possible_moves);
-            var direction = (color == Color.WHITE) ? 1 : -1;
-            var initial_row = (color == Color.WHITE) ? 1 : 6;
-            var end_row = (color == Color.WHITE) ? 7 : 0;
-
-            var new_row = row + direction;
-            for (int i = -1; i <= 1; i++) {            
-            }
-
-            list.add(null);
-
-            return list;
-        }
 
         public List<Coord> getMoves(int col, int row) {
             switch (figure) {
